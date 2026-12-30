@@ -1,55 +1,44 @@
 import { AutocompleteOptionProps } from "./types";
-
 import styles from "./Autocomplete.module.css";
 
 function AutocompleteOption({
+  id,
   item,
   isActive,
   isSelected,
   searchValue,
   onSelect,
 }: AutocompleteOptionProps): JSX.Element {
-  const handleClick = () => {
-    onSelect(item);
-  };
-
-  const getHighlightedText = (text: string, highlight: string) => {
-    const parts = [...text.split(new RegExp(`(${highlight})`, "gi"))];
-
-    return (
-      <span>
-        {parts.map((part, index) => {
-          return part.toLowerCase() === highlight.toLowerCase() ? (
-            <span
-              key={index}
-              style={
-                part.toLowerCase() === highlight.toLowerCase()
-                  ? { fontWeight: "bolder" }
-                  : {}
-              }
-            >
-              {part}
-            </span>
-          ) : (
-            part
-          );
-        })}
-      </span>
-    );
-  };
-
+  // Treat the query as literal text, including brackets and other regex syntax.
+  const index = searchValue
+    ? item.name.toLocaleLowerCase().indexOf(searchValue.toLocaleLowerCase())
+    : -1;
   return (
     <li
-      className={`${styles["autocomplete__suggestion"]}  ${
-        isSelected ? styles["autocomplete__suggestion--selected"] : ""
-      } ${isActive ? styles["autocomplete__suggestion--active"] : ""}`}
-      onClick={handleClick}
-      aria-selected={isActive}
+      id={id}
+      className={`${styles.autocomplete__suggestion} ${isActive ? styles["autocomplete__suggestion--active"] : ""}`}
+      onMouseDown={(event) => event.preventDefault()}
+      onClick={() => onSelect(item)}
+      aria-selected={isSelected}
       role="option"
     >
-      {getHighlightedText(item.name, searchValue)}
+      <span className={styles.autocomplete__name}>
+        {index < 0 ? (
+          item.name
+        ) : (
+          <>
+            {item.name.slice(0, index)}
+            <mark>{item.name.slice(index, index + searchValue.length)}</mark>
+            {item.name.slice(index + searchValue.length)}
+          </>
+        )}
+      </span>
+      {item.description && (
+        <span className={styles.autocomplete__description}>
+          {item.description}
+        </span>
+      )}
     </li>
   );
 }
-
 export default AutocompleteOption;

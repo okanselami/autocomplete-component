@@ -1,7 +1,5 @@
 import { useState, useEffect } from "react";
-
 import { useDebounce } from "../../../../hooks/useDebounce";
-
 import {
   UseSearchProps,
   UseSearchReturn,
@@ -11,42 +9,45 @@ import {
 export function useSearch({
   onSearch,
   maxSuggestions,
-  debounceTime
+  debounceTime,
+  defaultValue = "",
 }: UseSearchProps): UseSearchReturn {
-
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<boolean>(false);
-  const [options, setoptions] = useState<
-    AutoCompleteOptionItem[]
-  >([]);
-  const [searchQuery, setSearchQuery] = useState("");
-
-  const debouncedSearchQuery = useDebounce(searchQuery, debounceTime);
-
+  const [error, setError] = useState(false);
+  const [options, setOptions] = useState<AutoCompleteOptionItem[]>([]);
+  const [searchQuery, setSearchQuery] = useState(defaultValue);
+  const debounced = useDebounce(searchQuery, debounceTime);
   useEffect(() => {
-    const fetchData = async () => {
+    let current = true;
+    setError(false);
+    // Hide previous suggestions while a new query is being debounced.
+    setOptions([]);
+    if (debounced !== searchQuery) {
       setLoading(true);
-      try {
-        const results = await onSearch(debouncedSearchQuery);
-        setoptions(results.slice(0, maxSuggestions));
-        setLoading(false);
-      } catch (error) {
-        setError(true);
-      } 
+      return;
+    }
+    setLoading(true);
+    Promise.resolve()
+      .then(() => onSearch(debounced))
+      .then((results) => {
+        if (current) setOptions(results.slice(0, maxSuggestions));
+      })
+      .catch(() => {
+        if (current) setError(true);
+      })
+      .finally(() => {
+        if (current) setLoading(false);
+      });
+    return () => {
+      current = false;
     };
-    fetchData();
-  }, [debouncedSearchQuery, maxSuggestions, onSearch]);
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchQuery(e.target.value);
-  };
-
+  }, [debounced, searchQuery, maxSuggestions, onSearch]);
   return {
     loading,
     error,
+    options,
     searchQuery,
     setSearchQuery,
-    options,
-    handleInputChange,
+    handleInputChange: (event) => setSearchQuery(event.target.value),
   };
 }

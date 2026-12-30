@@ -1,45 +1,258 @@
-import { useState } from "react";
-
+import { useCallback, useEffect, useRef, useState } from "react";
 import Autocomplete, {
   AutoCompleteOptionItem,
 } from "../../components/autocomplete";
+import people from "../../db/db.json";
+import { catalog, SearchDocument } from "../../semantic/catalog";
+import {
+  createBrowserSearch,
+  ModelProgress,
+} from "../../semantic/browserSearch";
 
-import db from "../../db/db.json";
-
+type Engine = ReturnType<typeof createBrowserSearch>;
 export const Demo = () => {
-  const [selectedItem, setSelectedItem] =
-    useState<AutoCompleteOptionItem | null>();
-
-  const _onSearch = (value: string): Promise<AutoCompleteOptionItem[]> => {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        const filterResults = db.filter((result) =>
-          result.name.toLowerCase().includes(value.toLowerCase())
+  const engine = useRef<Engine>();
+  const [dataset, setDataset] = useState("tools");
+  const [mode, setMode] = useState("text");
+  const [state, setState] = useState("idle");
+  const [progress, setProgress] = useState<ModelProgress>();
+  const [message, setMessage] = useState("");
+  const [selected, setSelected] = useState<AutoCompleteOptionItem | null>(null);
+  const [example, setExample] = useState("");
+  const [generation, setGeneration] = useState(0);
+  const [elapsed, setElapsed] = useState<number>();
+  useEffect(
+    () => () => {
+      engine.current?.dispose();
+      engine.current = undefined;
+    },
+    [],
+  );
+  async function enable() {
+    engine.current?.dispose();
+    let instance: Engine | undefined;
+    setState("loading");
+    setMessage("");
+    setProgress(undefined);
+    try {
+      instance = createBrowserSearch(setProgress);
+      engine.current = instance;
+      await instance.initialize(catalog);
+      if (engine.current !== instance) return;
+      setState("ready");
+      setMode("semantic");
+      setGeneration((value) => value + 1);
+    } catch (error) {
+      if (instance && engine.current !== instance) return;
+      setState("error");
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Model loading failed. You can still use text search.",
+      );
+      instance?.dispose();
+      engine.current = undefined;
+    }
+  }
+  const search = useCallback(
+    async (query: string) => {
+      const start = performance.now();
+      let results: AutoCompleteOptionItem[];
+      if (dataset === "tools" && mode === "semantic" && engine.current) {
+        results = await engine.current.search(query);
+      } else {
+        const items = dataset === "people" ? people : catalog;
+        results = items.filter((item) =>
+          item.name.toLocaleLowerCase().includes(query.toLocaleLowerCase()),
         );
-        resolve(filterResults);
-      }, 1000);
-    });
-  };
-
-  const _onSelect = (item: AutoCompleteOptionItem | null) => {
-    setSelectedItem(item);
-  };
-
+      }
+      setElapsed(Math.round(performance.now() - start));
+      return results;
+    },
+    [dataset, mode],
+  );
+  function changeDataset(value: string) {
+    setDataset(value);
+    setMode("text");
+    setSelected(null);
+    setExample("");
+    setElapsed(undefined);
+  }
+  const selectedDocument =
+    dataset === "tools" ? (selected as SearchDocument | null) : null;
   return (
-    <div>
-      <span>
-        {selectedItem && (
-          <pre>Selected Item: {JSON.stringify(selectedItem)}</pre>
+    <>
+      <div className="workspace">
+        <div className="workspace-heading">
+          <div className="tabs" aria-label="Search dataset">
+            <button
+              className={dataset === "tools" ? "active" : ""}
+              onClick={() => changeDataset("tools")}
+            >
+              AI tools
+            </button>
+            <button
+              className={dataset === "people" ? "active" : ""}
+              onClick={() => changeDataset("people")}
+            >
+              Original people demo
+            </button>
+          </div>
+          <span className="catalog-count">
+            {dataset === "tools" ? "12 tools" : `${people.length} people`}
+          </span>
+        </div>
+        <div className="search-area">
+          <div className="search-label">
+            <h2>
+              {dataset === "tools"
+                ? "What do you want to build?"
+                : "Find a person"}
+            </h2>
+            <div className="modes" aria-label="Search mode">
+              <button
+                className={mode === "text" ? "active" : ""}
+                aria-pressed={mode === "text"}
+                onClick={() => {
+                  setMode("text");
+                  setSelected(null);
+                }}
+              >
+                Text
+              </button>
+              <button
+                className={mode === "semantic" ? "active" : ""}
+                aria-pressed={mode === "semantic"}
+                disabled={state !== "ready" || dataset !== "tools"}
+                onClick={() => {
+                  setMode("semantic");
+                  setSelected(null);
+                }}
+              >
+                AI meaning
+              </button>
+            </div>
+          </div>
+          <Autocomplete
+            key={`${dataset}-${mode}-${generation}`}
+            onSearch={search}
+            defaultValue={example}
+            onSelect={setSelected}
+            placeholder={
+              dataset === "tools"
+                ? "Describe a need, or search a tool…"
+                : "Search for a person…"
+            }
+            debounceTime={250}
+            maxSuggestions={5}
+          />
+          <div className="search-help">
+            <span>
+              {mode === "semantic"
+                ? "Ranked by multilingual model similarity"
+                : "Matches names containing your text"}
+            </span>
+            <span>
+              {elapsed === undefined ? "↑ ↓ to navigate" : `${elapsed} ms`}{" "}
+              <span aria-hidden="true"> · </span> ↵ to select
+            </span>
+          </div>
+          {dataset === "tools" && (
+            <div className="examples">
+              <span>Try a need</span>
+              {[
+                "mask personal data",
+                "tarayıcıda model çalıştır",
+                "improve interface design",
+              ].map((query) => (
+                <button
+                  key={query}
+                  onClick={() => {
+                    setExample(query);
+                    setGeneration((value) => value + 1);
+                    setSelected(null);
+                  }}
+                >
+                  {query}
+                </button>
+              ))}
+            </div>
+          )}
+          {selected && (
+            <div className="selection" role="status">
+              <span className="selected-label">Selected</span>
+              <strong>{selected.name}</strong>
+              {selectedDocument?.url && (
+                <a href={selectedDocument.url} target="_blank" rel="noreferrer">
+                  View repository ↗
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+        {dataset === "tools" && (
+          <div className="model-panel">
+            <div>
+              <h3>
+                <span
+                  className={`status-dot ${state === "ready" ? "ready" : ""}`}
+                />
+                {state === "ready"
+                  ? "Model ready in your browser"
+                  : "Give your search a little understanding."}
+              </h3>
+              <p>
+                {state === "ready"
+                  ? "Multilingual MiniLM uses your description to rank the tools. You can switch between AI and text search."
+                  : "Download a multilingual embedding model once. Turkish and English queries run locally in a Web Worker."}
+              </p>
+              <small>
+                First load downloads about 118 MB of weights plus runtime files.
+                Queries stay on this device. Model files load from Hugging Face
+                and jsDelivr.
+              </small>
+            </div>
+            <button
+              className="enable-button"
+              onClick={() => void enable()}
+              disabled={state === "loading" || state === "ready"}
+            >
+              {state === "loading"
+                ? "Loading model…"
+                : state === "ready"
+                  ? "Ready"
+                  : state === "error"
+                    ? "Retry model download"
+                    : "Enable AI search"}
+            </button>
+            <div className="model-status" role="status" aria-live="polite">
+              {state === "loading" &&
+                (progress
+                  ? `${progress.file}${progress.progress === undefined ? "" : ` · ${progress.progress}%`}`
+                  : "Preparing download…")}
+              {message}
+            </div>
+          </div>
         )}
-        {!selectedItem && <pre>Selected Item: None</pre>}
-      </span>
-      <Autocomplete
-        onSearch={_onSearch}
-        onSelect={_onSelect}
-        placeholder="Search for a users..."
-        debounceTime={300}
-        maxSuggestions={10}
-      />
-    </div>
+      </div>
+      <section className="how-it-works">
+        <h2>Same component. A different way to search.</h2>
+        <div>
+          <p>
+            <b>Type what you mean.</b> An embedding model compares your query
+            with the descriptions of a fixed catalog.
+          </p>
+          <p>
+            <b>Pick a real result.</b> Suggestions always come from the supplied
+            options. Similarity scores describe a ranking, not a guarantee of
+            relevance.
+          </p>
+          <p>
+            <b>Keep the familiar controls.</b> Debouncing, keyboard navigation
+            and the existing <code>onSearch</code> callback work in both modes.
+          </p>
+        </div>
+      </section>
+    </>
   );
 };
