@@ -1,4 +1,4 @@
-# Browser AI Autocomplete
+# React AI Autocomplete
 
 A React and TypeScript autocomplete demo that searches **10,000 real products**
 by name or meaning. AI inference runs locally in a Web Worker using
@@ -23,8 +23,8 @@ is disabled. Suggestions include product photos, descriptions and source links.
 Requires **Node.js 22** and npm.
 
 ```sh
-git clone https://github.com/okanselami/autocomplete-component.git
-cd autocomplete-component
+git clone https://github.com/okanselami/react-ai-autocomplete.git
+cd react-ai-autocomplete
 npm ci
 npm start
 ```

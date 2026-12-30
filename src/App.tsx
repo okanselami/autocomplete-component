@@ -9,7 +9,7 @@ function App() {
           <span className="brand-dot" aria-hidden="true" />
         </a>
         <a
-          href="https://github.com/okanselami/autocomplete-component"
+          href="https://github.com/okanselami/react-ai-autocomplete"
           target="_blank"
           rel="noreferrer"
         >

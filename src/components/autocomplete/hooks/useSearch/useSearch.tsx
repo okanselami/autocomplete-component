@@ -48,6 +48,5 @@ export function useSearch({
     options,
     searchQuery,
     setSearchQuery,
-    handleInputChange: (event) => setSearchQuery(event.target.value),
   };
 }

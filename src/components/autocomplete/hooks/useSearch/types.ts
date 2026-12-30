@@ -13,7 +13,6 @@ export type UseSearchReturn = {
   loading: boolean;
   error: boolean;
   options: AutoCompleteOptionItem[];
-  handleInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
 };

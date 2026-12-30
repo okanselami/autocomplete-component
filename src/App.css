@@ -67,15 +67,18 @@
 }
 .modes {
   display: flex;
-  gap: 6px;
+  border: 1px solid #dfe5ef;
+  border-radius: 8px;
+  padding: 3px;
+  gap: 2px;
 }
 .modes button {
   border: 0;
   background: transparent;
   color: #6c778b;
-  font-size: 13px;
+  font-size: 12px;
   border-radius: 6px;
-  padding: 8px 11px;
+  padding: 6px 10px;
 }
 .catalog-count {
   color: #75839b;
@@ -97,16 +100,6 @@
   font-weight: 600;
   margin: 0;
   letter-spacing: -0.3px;
-}
-.modes {
-  border: 1px solid #dfe5ef;
-  border-radius: 8px;
-  padding: 3px;
-  gap: 2px;
-}
-.modes button {
-  padding: 6px 10px;
-  font-size: 12px;
 }
 .modes button.active {
   color: white;
@@ -165,8 +158,7 @@
   gap: 12px 25px;
   padding: 25px 32px;
   background: #f2f5fc;
-  border-top: 1px solid #dfe6f2;
-  border-radius: 0 0 18px 18px;
+  border-bottom: 1px solid #dfe6f2;
 }
 .model-panel > div:first-child {
   flex: 1;
@@ -347,13 +339,6 @@ footer span {
     flex-wrap: wrap;
     gap: 10px;
   }
-}
-
-/* Model controls stay above the search field, clear of long result dropdowns. */
-.model-panel {
-  border-radius: 0;
-  border-top: 0;
-  border-bottom: 1px solid #dfe6f2;
 }
 
 .catalog-name { font-size: 13px; font-weight: 550; color: #3e5274; }
