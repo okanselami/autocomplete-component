@@ -55,7 +55,7 @@ async function initialize(items, index) {
   );
   documents = items;
   titleTokens = items.map((item) => new Set(words(item.name)));
-  if (index) {
+  {
     self.postMessage({
       type: "progress",
       file: "Loading precomputed product index",
@@ -93,18 +93,6 @@ async function initialize(items, index) {
         view.getFloat32(i * 4, true),
       );
     }
-  } else {
-    self.postMessage({ type: "progress", file: "Indexing search options" });
-    const output = await extractor(
-      items.map((item) => `${item.name}. ${item.description}`),
-      {
-        pooling: "mean",
-        normalize: true,
-        truncation: true,
-        max_length: 128,
-      },
-    );
-    embeddings = Float32Array.from(output.data);
   }
 }
 

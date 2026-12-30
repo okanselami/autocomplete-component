@@ -65,12 +65,10 @@
   padding: 20px 28px;
   border-bottom: 1px solid #e7ecf4;
 }
-.tabs,
 .modes {
   display: flex;
   gap: 6px;
 }
-.tabs button,
 .modes button {
   border: 0;
   background: transparent;
@@ -78,10 +76,6 @@
   font-size: 13px;
   border-radius: 6px;
   padding: 8px 11px;
-}
-.tabs button.active {
-  background: #eaf0ff;
-  color: #2c50b1;
 }
 .catalog-count {
   color: #75839b;
@@ -353,9 +347,6 @@ footer span {
     flex-wrap: wrap;
     gap: 10px;
   }
-  .workspace-heading .tabs button {
-    padding-inline: 9px;
-  }
 }
 
 /* Model controls stay above the search field, clear of long result dropdowns. */
@@ -364,3 +355,5 @@ footer span {
   border-top: 0;
   border-bottom: 1px solid #dfe6f2;
 }
+
+.catalog-name { font-size: 13px; font-weight: 550; color: #3e5274; }

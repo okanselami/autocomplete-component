@@ -4,8 +4,7 @@ This is a simple autocomplete component built using React and Typescript. It all
 
 ## Browser AI product search
 
-The demo searches **10,000 real products** sampled from Amazon Berkeley Objects,
-plus the original people demo and the small AI tools catalog. Product suggestions
+The demo searches **10,000 real products** sampled from Amazon Berkeley Objects. Product suggestions
 show images, historical catalog descriptions and source product types. English queries run in the browser with multilingual MiniLM.
 
 ### Running locally
@@ -15,7 +14,7 @@ npm ci
 npm start
 ```
 
-Select Products, wait for the catalog to load, then enable AI search. Name-based
+Wait for the catalog to load, then enable AI search. Name-based
 text search is also available. Try `small wooden desk`, `ergonomic office chair`, or `cotton throw blanket`. Suggestions are nearest neighbors,
 not a guarantee that every requested attribute is satisfied.
 
@@ -75,7 +74,7 @@ index and manifest. Raw metadata and model weights are not committed.
 
 Requests are debounced, stale responses are ignored, and failed searches can
 recover. Keyboard navigation, Enter, Escape and literal regex characters are
-supported. The 12-tool demo remains available as a smaller example.
+supported. The demo focuses exclusively on the product catalog.
 
 ## Installation
 

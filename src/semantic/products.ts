@@ -1,4 +1,4 @@
-import { SearchDocument } from "./catalog";
+import { SearchDocument } from "./types";
 
 export interface ProductDocument extends SearchDocument {
   sourceId: string;
