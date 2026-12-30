@@ -4,9 +4,11 @@ export interface AutocompleteProps {
   debounceTime?: number;
   maxSuggestions?: number;
   placeholder?: string;
+  defaultValue?: string;
 }
 
 export interface AutocompleteOptionProps {
+  id?: string;
   item: AutoCompleteOptionItem;
   isActive: boolean;
   isSelected: boolean;
@@ -17,7 +19,7 @@ export interface AutocompleteOptionProps {
 export interface AutoCompleteOptionItem {
   id: number;
   name: string;
+  description?: string;
+  image?: string;
+  category?: string;
 }
-
-
-

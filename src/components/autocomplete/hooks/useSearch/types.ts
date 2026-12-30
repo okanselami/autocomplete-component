@@ -6,6 +6,7 @@ export type UseSearchProps = {
   onSearch: (searchTerm: string) => Promise<AutoCompleteOptionItem[]>;
   maxSuggestions: number;
   debounceTime: number;
+  defaultValue?: string;
 };
 
 export type UseSearchReturn = {
