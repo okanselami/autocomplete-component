@@ -28,8 +28,8 @@ function App() {
           </h1>
           <p>
             A familiar search box that understands a little more.
-            <br className="desktop-break" /> Explore tools by name or describe
-            what you need, in English or Turkish.
+            <br className="desktop-break" /> Explore 10,000 real products by
+            name or describe what you need, in English.
           </p>
         </section>
         <Demo />

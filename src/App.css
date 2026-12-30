@@ -325,3 +325,42 @@ footer span {
     margin: 5px 0;
   }
 }
+
+.attribution {
+  font-size: 11px;
+  color: #75819a;
+  line-height: 1.8;
+  margin: 20px 2px 0;
+  max-width: 850px;
+}
+.attribution a {
+  text-underline-offset: 3px;
+}
+.catalog-status {
+  font-size: 12px;
+  color: #657591;
+}
+.catalog-status button {
+  margin-left: 10px;
+  border: 1px solid #bdcbe4;
+  border-radius: 5px;
+  padding: 5px 10px;
+  color: #315cce;
+  background: white;
+}
+@media (max-width: 640px) {
+  .workspace-heading {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .workspace-heading .tabs button {
+    padding-inline: 9px;
+  }
+}
+
+/* Model controls stay above the search field, clear of long result dropdowns. */
+.model-panel {
+  border-radius: 0;
+  border-top: 0;
+  border-bottom: 1px solid #dfe6f2;
+}

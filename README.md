@@ -2,20 +2,11 @@
 
 This is a simple autocomplete component built using React and Typescript. It allows the user to enter a search term and suggests matches based on data provided through a mock data.
 
-## Browser AI search
+## Browser AI product search
 
-The demo now has a multilingual semantic-search mode alongside the original
-people example and name-based filtering. Enable **AI search**, then describe
-what you need in English or Turkish. All suggestions come from a fixed catalog
-of tools, ranked by embedding similarity.
-
-- `kişisel verileri maskele` → Presidio
-- `run a language model in my browser` → WebLLM
-- `compress prompts` → LLMLingua
-- `arayüz tasarımını iyileştir` → Impeccable
-
-These four queries were checked in Chromium with the actual model. They are
-examples, not a benchmark or a guarantee for other data.
+The demo searches **10,000 real products** sampled from Amazon Berkeley Objects,
+plus the original people demo and the small AI tools catalog. Product suggestions
+show images, historical catalog descriptions and source product types. English queries run in the browser with multilingual MiniLM.
 
 ### Running locally
 
@@ -24,34 +15,67 @@ npm ci
 npm start
 ```
 
-The existing React 18 / Create React App setup and `onSearch` interface are
-retained. The demo supplies an asynchronous search callback backed by a Web
-Worker. Optional `description` on an option lets the dropdown show context.
-Optional `defaultValue` sets the initial query when the component mounts.
+Select Products, wait for the catalog to load, then enable AI search. Name-based
+text search is also available. Try `small wooden desk`, `ergonomic office chair`, or `cotton throw blanket`. Suggestions are nearest neighbors,
+not a guarantee that every requested attribute is satisfied.
 
-### Model and network behavior
+### Data and index
 
-- Transformers.js **3.8.1** is loaded in the worker from jsDelivr only after
-  the user enables AI. No inference API or API key is used.
-- Model: `Xenova/paraphrase-multilingual-MiniLM-L12-v2`, revision
-  `2c4055b12046f11709e9df2c122e59ffbdc2f900`, quantized `q8` ONNX weights.
-- Initial loading downloads roughly **118 MB of model weights**, plus tokenizer
-  and ONNX runtime files. The browser can cache those assets. First indexing
-  also takes time. Network access is needed for the first load.
-- Model assets are fetched from Hugging Face (including its asset CDN) and
-  jsDelivr. Search text is processed in a local WASM worker.
-- The model compares descriptions and returns a ranking. It does not generate
-  new options. The demo shows five nearest options even for an unrelated query,
-  so a suggestion is not a confidence or relevance guarantee.
-- The engine uses single-threaded WASM so it works without WebGPU or
-  cross-origin isolation. Worker or download failures are displayed, with a
-  retry action for initialization and text search available throughout.
-- Hosts using Content Security Policy need to allow the same-origin worker,
-  the jsDelivr module/runtime and Hugging Face asset downloads.
+- Source: [Amazon Berkeley Objects](https://amazon-berkeley-objects.s3.amazonaws.com/index.html).
+- 10,000 English records with images, deduplicated by product ID and sampled
+  round-robin across 400 source product types. These types are sometimes noisy.
+- `public/data/abo/products.json` contains about 6.8 MB of names, source IDs,
+  descriptions (shortened to 700 characters), image links and product links.
+- `public/data/abo/embeddings.f32` contains 10,000 normalized 384-dimensional
+  float32 little-endian vectors (15.36 MB). The worker loads this file instead
+  of embedding 10,000 documents on the user's device.
+- `manifest.json` records checksums, row count, model revision, normalization
+  and tokenizer settings. Both catalog and index hashes are checked at runtime.
+  A mismatched, corrupted or incomplete index is rejected.
+- Product data and images are CC BY 4.0. Attribution and modifications are in
+  `public/data/abo/NOTICE.md`, and the license is included alongside it.
+  Historical listings do not establish current availability or price.
+- Images load on demand from Amazon's image CDN. Broken images keep text usable.
 
-The original people dataset remains available in its own demo tab. Requests
-are debounced and stale results are ignored. Brackets and other regex characters
-are handled literally. Arrow keys, Enter, Escape and clearing are supported.
+### Browser inference
+
+The existing React 18 / Create React App setup and `onSearch` callback remain.
+Optional `description`, `image` and `category` fields enrich results; `defaultValue`
+sets the query when the component mounts.
+
+Transformers.js 3.8.1 is loaded in a Web Worker from jsDelivr only when AI is
+enabled. The model is `Xenova/paraphrase-multilingual-MiniLM-L12-v2` at revision
+`2c4055b12046f11709e9df2c122e59ffbdc2f900`, with q8 weights and single-threaded
+WASM. First load downloads about 118 MB of model weights plus tokenizer/runtime
+files from Hugging Face and jsDelivr. The browser may cache those assets.
+The search query is encoded locally, then compared against the precomputed
+index in the worker. Ranking blends 65% embedding cosine similarity with 35%
+query-word coverage in product titles (common stopwords excluded). This is a
+heuristic rather than calibrated relevance. Results are approximate and may not satisfy every requested product attribute. No API key or paid inference endpoint is used.
+
+The index and browser use the same quantized model, masked mean pooling,
+L2 normalization and maximum sequence length of 128 tokens. Search retains
+only the best 20 candidates before the component applies `maxSuggestions`.
+Queries are limited to 512 characters. Loading failures show a retry action;
+text search remains available. CSP deployments must permit the same-origin
+worker, jsDelivr module/runtime, Hugging Face model assets and Amazon images.
+
+### Rebuilding the dataset
+
+In an isolated Python 3.13 environment install `numpy==2.3.4`,
+`onnxruntime==1.23.2` and `tokenizers==0.22.1`, then run:
+
+```sh
+python scripts/build-product-catalog.py
+```
+
+The script downloads the official metadata archive and pinned model into
+`~/.cache/autocomplete-abo`, selects the same subset, and regenerates the catalog,
+index and manifest. Raw metadata and model weights are not committed.
+
+Requests are debounced, stale responses are ignored, and failed searches can
+recover. Keyboard navigation, Enter, Escape and literal regex characters are
+supported. The 12-tool demo remains available as a smaller example.
 
 ## Installation
 

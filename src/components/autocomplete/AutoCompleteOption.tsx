@@ -22,22 +22,39 @@ function AutocompleteOption({
       aria-selected={isSelected}
       role="option"
     >
-      <span className={styles.autocomplete__name}>
-        {index < 0 ? (
-          item.name
-        ) : (
-          <>
-            {item.name.slice(0, index)}
-            <mark>{item.name.slice(index, index + searchValue.length)}</mark>
-            {item.name.slice(index + searchValue.length)}
-          </>
-        )}
-      </span>
-      {item.description && (
-        <span className={styles.autocomplete__description}>
-          {item.description}
-        </span>
+      {item.image && (
+        <img
+          className={styles.autocomplete__image}
+          src={item.image}
+          alt=""
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          onError={(event) => {
+            event.currentTarget.style.visibility = "hidden";
+          }}
+        />
       )}
+      <div className={styles.autocomplete__content}>
+        <span className={styles.autocomplete__name}>
+          {index < 0 ? (
+            item.name
+          ) : (
+            <>
+              {item.name.slice(0, index)}
+              <mark>{item.name.slice(index, index + searchValue.length)}</mark>
+              {item.name.slice(index + searchValue.length)}
+            </>
+          )}
+        </span>
+        {item.category && (
+          <span className={styles.autocomplete__category}>{item.category}</span>
+        )}
+        {item.description && (
+          <span className={styles.autocomplete__description}>
+            {item.description}
+          </span>
+        )}
+      </div>
     </li>
   );
 }

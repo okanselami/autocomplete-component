@@ -1,4 +1,5 @@
 import { SearchDocument } from "./catalog";
+import { ProductManifest } from "./products";
 
 export interface ModelProgress {
   progress?: number;
@@ -66,8 +67,10 @@ export function createBrowserSearch(
     });
   }
   return {
-    initialize: (items: SearchDocument[]) =>
-      request({ type: "initialize", items }, 180000),
+    initialize: (
+      items: SearchDocument[],
+      index?: { url: string; manifest: ProductManifest },
+    ) => request({ type: "initialize", items, index }, 180000),
     search: (query: string) => request({ type: "search", query }, 30000),
     dispose: () => {
       rejectAll();
